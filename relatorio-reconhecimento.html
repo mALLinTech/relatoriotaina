@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relatório de Campanha — TM Beleza e Perfumaria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0f12;
+      --surface: #151820;
+      --surface2: #1c1f28;
+      --border: #252933;
+      --teal: #3ecfb2;
+      --teal-light: #6eddd0;
+      --teal-glow: rgba(62, 207, 178, 0.12);
+      --amber: #f0b429;
+      --text: #e8eaf0;
+      --muted: #6b7280;
+      --success: #3ecfb2;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── GLOW ── */
+    .glow-orb {
+      position: fixed;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(62,207,178,0.07) 0%, transparent 70%);
+      top: -200px;
+      right: -200px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 48px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--teal-glow);
+      border: 1px solid rgba(62, 207, 178, 0.25);
+      color: var(--teal-light);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 100px;
+      width: fit-content;
+      margin-bottom: 8px;
+    }
+    .badge::before { content: '●'; font-size: 8px; }
+
+    .header-title {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: clamp(28px, 5vw, 40px);
+      line-height: 1.15;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .header-subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 300;
+      margin-top: 4px;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, var(--teal), transparent);
+      margin: 40px 0;
+      opacity: 0.4;
+    }
+
+    /* ── SECTION TITLE ── */
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    /* ── CAMPAIGN DETAILS BAR ── */
+    .campaign-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+
+    .detail-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .detail-pill .label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .detail-pill .value {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .detail-pill .value.pink { color: var(--amber); }
+    .detail-pill .value.green { color: var(--teal); }
+
+    /* ── MAIN METRICS ── */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 40px;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 22px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(62, 207, 178, 0.3);
+    }
+
+    .metric-card.highlight {
+      border-color: rgba(62, 207, 178, 0.35);
+      background: linear-gradient(135deg, #151820 0%, rgba(62, 207, 178, 0.05) 100%);
+    }
+
+    .metric-card.highlight::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, var(--teal), var(--teal-light));
+    }
+
+    .metric-card.wide {
+      grid-column: 1 / -1;
+    }
+
+    .metric-icon {
+      font-size: 20px;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .metric-number {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: clamp(28px, 5vw, 38px);
+      line-height: 1;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .metric-card.highlight .metric-number { color: var(--teal); }
+
+    .metric-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .metric-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ── COST HIGHLIGHT ── */
+    .cost-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(62, 207, 178, 0.1);
+      border: 1px solid rgba(62, 207, 178, 0.2);
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 100px;
+      margin-top: 8px;
+    }
+
+    /* ── ENGAGEMENT BREAKDOWN ── */
+    .engagement-section {
+      margin-bottom: 40px;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+
+    .engagement-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .engagement-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    .engagement-item:last-child { border-bottom: none; }
+    .engagement-item:hover { background: var(--surface2); }
+
+    .eng-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .eng-emoji {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .eng-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .eng-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .eng-value {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 22px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* ── AUDIENCE ── */
+    .audience-section {
+      margin-bottom: 40px;
+      animation: fadeUp 0.6s 0.35s ease both;
+    }
+
+    .audience-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .audience-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .audience-card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 18px;
+    }
+
+    /* Bar chart */
+    .bar-row {
+      margin-bottom: 14px;
+    }
+
+    .bar-row:last-child { margin-bottom: 0; }
+
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .bar-label { font-size: 13px; color: var(--text); font-weight: 500; }
+    .bar-pct { font-size: 13px; color: var(--teal); font-weight: 600; font-family: 'IBM Plex Mono', monospace; }
+
+    .bar-track {
+      height: 6px;
+      background: var(--surface2);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 100px;
+      background: linear-gradient(to right, var(--teal), var(--teal-light));
+      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ── INSIGHT BOX ── */
+    .insight-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--teal);
+      border-radius: 0 14px 14px 0;
+      padding: 18px 22px;
+      margin-bottom: 40px;
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+
+    .insight-box p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .insight-box strong { color: var(--text); }
+
+    /* ── FOOTER ── */
+    .footer {
+      text-align: center;
+      margin-top: 60px;
+      animation: fadeUp 0.6s 0.5s ease both;
+    }
+
+    .footer-logo {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 16px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.05em;
+    }
+
+    .footer-logo span { color: var(--teal); }
+
+    .footer-text {
+      font-size: 12px;
+      color: #555;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 500px) {
+      .metrics-grid { grid-template-columns: 1fr; }
+      .audience-grid { grid-template-columns: 1fr; }
+      .campaign-bar { flex-direction: column; }
+      .metric-card.wide { grid-column: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="glow-orb"></div>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="badge">Relatório de Campanha</div>
+    <h1 class="header-title">TM Beleza<br>e Perfumaria</h1>
+    <p class="header-subtitle">Instagram · Campanha de Reconhecimento · Maio 2026</p>
+  </div>
+
+  <!-- CAMPAIGN DETAILS -->
+  <p class="section-title">Detalhes da Campanha</p>
+  <div class="campaign-bar">
+    <div class="detail-pill">
+      <div class="label">Investimento</div>
+      <div class="value pink">R$ 149,53</div>
+    </div>
+    <div class="detail-pill">
+      <div class="label">Duração</div>
+      <div class="value">5 dias</div>
+    </div>
+    <div class="detail-pill">
+      <div class="label">Objetivo</div>
+      <div class="value">Visitas ao perfil</div>
+    </div>
+    <div class="detail-pill">
+      <div class="label">Status</div>
+      <div class="value green">✓ Concluída</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- MAIN METRICS -->
+  <p class="section-title">Resultados Principais</p>
+  <div class="metrics-grid">
+
+    <div class="metric-card highlight">
+      <span class="metric-icon">👁️</span>
+      <div class="metric-number">22.740</div>
+      <div class="metric-label">Visualizações</div>
+      <div class="metric-desc">Quantas vezes o anúncio foi exibido no Instagram</div>
+    </div>
+
+    <div class="metric-card">
+      <span class="metric-icon">👤</span>
+      <div class="metric-number">11.593</div>
+      <div class="metric-label">Pessoas Alcançadas</div>
+      <div class="metric-desc">Usuários únicos que viram o anúncio ao menos uma vez</div>
+    </div>
+
+    <div class="metric-card highlight wide">
+      <span class="metric-icon">🎯</span>
+      <div class="metric-number">751</div>
+      <div class="metric-label">Visitas ao Perfil</div>
+      <div class="metric-desc">A meta da campanha era atrair pessoas para o perfil da TM — e foi atingida com sucesso.</div>
+      <div class="cost-tag">R$ 0,20 por visita</div>
+    </div>
+
+    <div class="metric-card">
+      <span class="metric-icon">🔗</span>
+      <div class="metric-number">763</div>
+      <div class="metric-label">Cliques no Link</div>
+      <div class="metric-desc">Pessoas que clicaram para saber mais</div>
+    </div>
+
+    <div class="metric-card">
+      <span class="metric-icon">⚡</span>
+      <div class="metric-number">8.448</div>
+      <div class="metric-label">Total de Interações</div>
+      <div class="metric-desc">Curtidas, compartilhamentos, salvamentos e muito mais</div>
+    </div>
+
+    <div class="metric-card highlight">
+      <span class="metric-icon">➕</span>
+      <div class="metric-number">331</div>
+      <div class="metric-label">Novos Seguidores</div>
+      <div class="metric-desc">Pessoas que seguiram o perfil durante o período da campanha</div>
+    </div>
+
+    <div class="metric-card">
+      <span class="metric-icon">💬</span>
+      <div class="metric-number">6</div>
+      <div class="metric-label">Conversas Iniciadas</div>
+      <div class="metric-desc">Pessoas que mandaram mensagem diretamente pelo anúncio</div>
+    </div>
+
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ENGAGEMENT BREAKDOWN -->
+  <div class="engagement-section">
+    <p class="section-title">Como as pessoas interagiram</p>
+    <div class="engagement-list">
+
+      <div class="engagement-item">
+        <div class="eng-left">
+          <div class="eng-emoji">▶️</div>
+          <div>
+            <div class="eng-name">Assistiram ao vídeo</div>
+            <div class="eng-desc">Reproduções com pelo menos 3 segundos</div>
+          </div>
+        </div>
+        <div class="eng-value">7.283</div>
+      </div>
+
+      <div class="engagement-item">
+        <div class="eng-left">
+          <div class="eng-emoji">🔗</div>
+          <div>
+            <div class="eng-name">Clicaram no link</div>
+            <div class="eng-desc">Foram ao perfil ou link do anúncio</div>
+          </div>
+        </div>
+        <div class="eng-value">763</div>
+      </div>
+
+      <div class="engagement-item">
+        <div class="eng-left">
+          <div class="eng-emoji">❤️</div>
+          <div>
+            <div class="eng-name">Curtidas e reações</div>
+            <div class="eng-desc">Demonstraram que gostaram do conteúdo</div>
+          </div>
+        </div>
+        <div class="eng-value">292</div>
+      </div>
+
+      <div class="engagement-item">
+        <div class="eng-left">
+          <div class="eng-emoji">📤</div>
+          <div>
+            <div class="eng-name">Compartilhamentos</div>
+            <div class="eng-desc">Enviaram o anúncio para outras pessoas</div>
+          </div>
+        </div>
+        <div class="eng-value">89</div>
+      </div>
+
+      <div class="engagement-item">
+        <div class="eng-left">
+          <div class="eng-emoji">🔖</div>
+          <div>
+            <div class="eng-name">Salvamentos</div>
+            <div class="eng-desc">Guardaram o post para ver depois</div>
+          </div>
+        </div>
+        <div class="eng-value">21</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- AUDIENCE -->
+  <div class="audience-section">
+    <p class="section-title">Quem viu seu anúncio</p>
+    <div class="audience-grid">
+
+      <div class="audience-card">
+        <div class="audience-card-title">Gênero</div>
+
+        <div class="bar-row">
+          <div class="bar-header">
+            <span class="bar-label">Mulheres</span>
+            <span class="bar-pct">94,3%</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 94.3%"></div>
+          </div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-header">
+            <span class="bar-label">Homens</span>
+            <span class="bar-pct">3,8%</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 3.8%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="audience-card">
+        <div class="audience-card-title">Faixa Etária</div>
+
+        <div class="bar-row">
+          <div class="bar-header">
+            <span class="bar-label">25–34 anos</span>
+            <span class="bar-pct">40%</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 40%"></div>
+          </div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-header">
+            <span class="bar-label">35–44 anos</span>
+            <span class="bar-pct">35%</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 35%"></div>
+          </div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-header">
+            <span class="bar-label">18–24 anos</span>
+            <span class="bar-pct">21%</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 21%"></div>
+          </div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-header">
+            <span class="bar-label">45–54 anos</span>
+            <span class="bar-pct">2%</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 2%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="audience-card" style="grid-column: 1 / -1;">
+        <div class="audience-card-title">Localização</div>
+        <div class="bar-row">
+          <div class="bar-header">
+            <span class="bar-label">Estado de São Paulo</span>
+            <span class="bar-pct">98%</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 98%"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- INSIGHT -->
+  <div class="insight-box">
+    <p>
+      Com <strong>R$ 150,00</strong> investidos em 5 dias, o anúncio alcançou quase <strong>12 mil pessoas</strong> em Sertãozinho e região, gerou <strong>751 visitas ao perfil</strong> (meta atingida), <strong>331 novos seguidores</strong> e mais de <strong>8 mil interações</strong>. Ainda houve <strong>6 conversas iniciadas</strong> diretamente pelo anúncio — demonstrando interesse real no produto. O público foi majoritariamente <strong>feminino (94%)</strong>, entre 25 e 44 anos — exatamente o perfil ideal para uma beleza e perfumaria. Cada visita ao perfil custou apenas <strong>R$ 0,20</strong>.
+    </p>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-logo">Mallin<span>Social</span></div>
+    <div class="footer-text">Relatório gerado por mALLin Tech · mallintech.com.br</div>
+  </div>
+
+</div>
+
+</body>
+</html>
